@@ -4,18 +4,29 @@ Read the [abstract](00_abstract.md), [purpose](01_purpose.md), [source review](0
 
 ## Render and validate
 
-From a fresh checkout of the [pinned template](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2), install Python 3.14+, `uv`, Pandoc, and XeLaTeX with the TeX packages in the [template setup guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/README.md#L565-L574). Set `PROFILE_CHECKOUT` to the absolute path of a clean checkout of this repository at the revision you want to render. From a directory where you can create a fresh template checkout, run:
+Use a clean, committed checkout of this repository and an unused location for
+[Template](https://github.com/docxology/template/tree/a3b72e74b11c6f6a9ab7e734715bdc92e58ca962).
+Install Python 3.14, uv, Pandoc with matching pandoc-crossref, XeLaTeX, and the
+document dependencies from the [Template setup guide](https://github.com/docxology/template/blob/a3b72e74b11c6f6a9ab7e734715bdc92e58ca962/docs/RUN_GUIDE.md).
+Set `COMMUNITY_DEFAULTS_CHECKOUT` to the absolute path of the source checkout.
+Run these commands from the directory that will hold the Template checkout.
 
 ```sh
+set -eu
 git clone https://github.com/docxology/template.git docxology-template
 cd docxology-template
-git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
-uv sync --locked
+git switch --detach a3b72e74b11c6f6a9ab7e734715bdc92e58ca962
+uv sync --locked --no-dev --python 3.14
 mkdir -p projects/working
-git -C "$PROFILE_CHECKOUT" worktree add --detach \
-  "$PWD/projects/working/github-profile" HEAD
-uv run python scripts/pipeline/stage_03_render.py --project working/github-profile
-uv run python scripts/pipeline/stage_04_validate.py --project working/github-profile
+git -C "$COMMUNITY_DEFAULTS_CHECKOUT" worktree add --detach \
+  "$PWD/projects/working/community-defaults" HEAD
+export TEMPLATE_SKIP_LINK_SYNC=1
+uv run --no-sync python scripts/pipeline/stage_03_render.py --project working/community-defaults
+uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/community-defaults
 ```
 
-The runner discovers `docs/manuscript/` in the registered project. Open the combined PDF at `projects/working/github-profile/output/pdf/*_combined.pdf` and the HTML at `projects/working/github-profile/output/web/index.html`. Check the abstract, review table, workflow, limitations, and resolved GitHub and repository citations. Validation records provenance in the staged project's output directory.
+Open the PDF at `projects/working/community-defaults/output/pdf/community-defaults_combined.pdf`
+and the HTML at `projects/working/community-defaults/output/web/index.html`.
+Check the abstract, design review, contributor workflow, limitations, and
+citations. The validation and provenance reports are under
+`projects/working/community-defaults/output/reports/`.
