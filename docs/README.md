@@ -4,6 +4,7 @@ This repository maintains GitHub's shared contributor guidance, forms, and fundi
 
 - [Contributor and maintainer guide](community-defaults.md) explains how to use, edit, and verify these defaults.
 - [Runtime upgrades and profiling](runtime-support.md) explains how to qualify shared runtime and dependency changes.
-- [Manuscript](manuscript/README.md) documents the repository's design and provides a reproducible render.
-- [Backlog](TODO.md) records local maintenance work.
+- [Interface index](api/README.md) maps the tracked files to the GitHub features that consume them.
+- [Manuscript](manuscript/README.md) documents the repository's design and the pinned Template render procedure.
+- [Backlog](TODO.md) points to open maintenance issues.
 - [Maintainer notes](AGENTS.md) explain how to update this documentation and its manuscript.

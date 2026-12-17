@@ -4,7 +4,8 @@
 
 Open issues and pull requests in the affected repository. Check its README, contribution guide, and open work before starting. Follow its local instructions, use a focused branch and pull request, and run its tests or validators. For research contributions, cite sources, retain data provenance, and confirm that you can share the material. See the [default contribution guide](../CONTRIBUTING.md).
 
-Use the bug form for unexpected behavior. Provide the behavior and reproduction steps, and include the version, environment, and relevant logs when available. Use the feature form to explain the problem an improvement would solve. The shared chooser also allows blank issues and links to the [security policy](../SECURITY.md). Follow the affected repository's security policy for vulnerabilities. The shared policy lists private reporting through the repository's Security tab where available and an email alternative.
+Use the bug form for unexpected behavior. Provide the behavior and reproduction steps, and include the version, environment, and relevant logs when available. Remove credentials and private
+material before posting logs or environment details. Use the feature form to explain the problem an improvement would solve. The shared chooser also allows blank issues and links to the [security policy](../SECURITY.md). Follow the affected repository's security policy for vulnerabilities. The shared policy lists private reporting through the repository's Security tab where available and an email alternative.
 
 ## File locations and settings
 
