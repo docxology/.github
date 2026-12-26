@@ -11,6 +11,14 @@ publication:
   github_repository: "docxology/.github"
   repository_url: "https://github.com/docxology/.github"
 
+files:
+  - "00_abstract.md"
+  - "01_purpose.md"
+  - "02_design.md"
+  - "03_workflow.md"
+  - "04_limitations.md"
+  - "99_references.md"
+
 metadata:
   license: "MIT"
   language: "en"

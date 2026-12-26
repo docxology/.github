@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "docxology/.github shared defaults"
+version: "0.1.0"
+date-released: "2026-12-25"
+authors:
+  - family-names: Friedman
+    given-names: Daniel Ari
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+repository-code: "https://github.com/docxology/.github"
+license: "MIT"
+abstract: "Organization-wide community health defaults, templates and shared maintenance guidance for docxology repositories."
