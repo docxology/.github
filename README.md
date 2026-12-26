@@ -20,3 +20,15 @@ is maintained in a separate repository.
 
 - [Issue forms and chooser configuration](.github/ISSUE_TEMPLATE/)
 - [Sponsor button configuration](.github/FUNDING.yml)
+
+## Testing
+
+Run the test suite with the commands recorded in [docs/verification.md](docs/verification.md).
+
+## License
+
+Released under the repository [LICENSE](LICENSE).
+
+## Citation
+
+See [CITATION.cff](CITATION.cff) for citation metadata.
