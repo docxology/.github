@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [2026.12.29] (planned)
+
+### Changed
+
+- Adopt calendar versions for development and preserve earlier release identifiers.
+
+### Verification
+
+- `python -m pytest -q` passed all four repository tests.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
