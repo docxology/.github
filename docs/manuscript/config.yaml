@@ -1,7 +1,7 @@
 paper:
   title: "Shared GitHub Community Defaults for docxology Repositories"
   subtitle: "File discovery, contributor workflow, and verification"
-  version: "0.1.0"
+  version: "2026.12.29"
 
 authors:
   - name: "docxology"
