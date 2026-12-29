@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Added a public repository identifier and an empty Sidecar lock for this repository. Shared community defaults are unchanged.
+
+### Verification
+
+- `git diff --cached --check` passed.
+- `python -m pytest -q` passed all four tests.
+- `lychee --offline README.md CONTRIBUTING.md SECURITY.md 'docs/**/*.md'` passed the local link check.
+
 ## [2026.12.29] (planned)
 
 ### Changed

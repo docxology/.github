@@ -1,0 +1,8 @@
+schema_version = 1
+repo_id = ".github"
+repo_name = ".github"
+owner = ""
+orcid = ""
+hum_lab_project = ""
+tags = []
+license_note = ""
