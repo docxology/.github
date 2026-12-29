@@ -1,7 +1,16 @@
-# API index — `docxology/.github shared defaults`
+# Shared community files
 
-Generated/curated API index for version `0.1.0`.
+GitHub reads these defaults when an owned repository has no local override.
+The [community defaults guide](../community-defaults.md) describes precedence
+and explains how to verify a change in a recipient repository.
 
-- Package metadata: `pyproject.toml` / `package.json`.
-- Source modules: walk the public package under `src/` (or the repository package directory) and the documented entry points in [README.md](../README.md).
-- Test and verification commands: [docs/verification.md](../verification.md).
+| Resource | Shared file |
+| --- | --- |
+| Code contributions | [Contribution guide](../../CONTRIBUTING.md) |
+| Private reporting | [Security policy](../../SECURITY.md) |
+| Pull requests | [Review template](../../PULL_REQUEST_TEMPLATE.md) |
+| Issue forms | [Bug report](../../.github/ISSUE_TEMPLATE/bug_report.yml) and [feature request](../../.github/ISSUE_TEMPLATE/feature_request.yml) |
+| Sponsorship | [Funding configuration](../../.github/FUNDING.yml) |
+
+See [verification](../verification.md) for local checks and the
+[changelog](../../CHANGELOG.md) for version history.
