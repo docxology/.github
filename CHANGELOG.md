@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Simplified the public manifest to seven fields. Community defaults are unchanged.
+
 ### Added
 
 - Added a public repository identifier and an empty Sidecar lock for this repository. Shared community defaults are unchanged.
