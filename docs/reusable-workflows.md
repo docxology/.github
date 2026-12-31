@@ -1,0 +1,89 @@
+# Reusable CI and manuscript workflows
+
+This repository publishes opt-in reusable workflows for public `docxology`
+projects. They are intentionally conservative: permissions default to
+`contents: read`, pull-request runs cancel superseded runs, every job has a
+timeout, and the heavy manuscript render remains opt-in.
+
+## `reusable-python-ci.yml`
+
+Use one fast Python lane by default, or pass a JSON array to widen the matrix on
+a schedule or manual dispatch. Callers should pin the reusable workflow to a
+reviewed full commit SHA and keep their existing required checks until the new
+path is green.
+
+```yaml
+name: Reusable Python CI caller
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    uses: docxology/.github/.github/workflows/reusable-python-ci.yml@REPLACE_WITH_FULL_COMMIT_SHA
+    with:
+      python-versions: '["3.12"]'
+      test-command: uv run --no-sync pytest -q
+```
+
+Supported inputs: `python-versions` (JSON array, default `["3.15"]`),
+`sync-command` (default `uv sync --locked --extra dev`), `test-command`
+(default `uv run --no-sync pytest -q`), `working-directory` (default `.`), and
+`timeout-minutes` (default `20`). The workflow enables the uv cache keyed on
+`**/uv.lock`, uploads bounded failure logs only when a job fails, and does not
+request write permissions.
+
+## `reusable-manuscript-check.yml`
+
+The manuscript workflow runs a fast source-validation command by default. PDF,
+LaTeX, or browser rendering runs only when the caller explicitly sets
+`render: true` and supplies `render-command`; callers should gate that request
+by path filter, label, schedule, or manual dispatch rather than every pull
+request.
+
+```yaml
+name: Reusable manuscript caller
+
+on:
+  pull_request:
+    paths:
+      - "docs/manuscript/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manuscript:
+    uses: docxology/.github/.github/workflows/reusable-manuscript-check.yml@REPLACE_WITH_FULL_COMMIT_SHA
+    with:
+      render: false
+```
+
+Supported inputs: `working-directory` (default `.`), `python-version` (default
+`3.15`), `validate-command`, `render` (boolean, default `false`),
+`render-command` (default empty), and `timeout-minutes` (default `20`).
+
+## Hosted-check visibility monitor
+
+`.github/workflows/visibility-monitor.yml` runs weekly and on
+`workflow_dispatch` with read-only permissions. It calls
+`scripts/check_hosted_visibility.py` to report Actions-disabled repositories,
+enabled repositories without custom workflows or recorded runs, manually
+disabled workflows, and latest non-success runs in the job summary. The script
+performs only GET requests and exits without blocking merges; an unavailable
+observation is listed in the report rather than treated as green.
+
+## Adoption guidance
+
+- Keep a repository's current workflow working until the reusable caller passes.
+- Do not make a reusable workflow a required status until the repository has
+  used it successfully.
+- Do not enable heavy render inputs on every pull request.
+- Pin third-party actions inside reusable workflows to reviewed commit SHAs and
+  update them through reviewed changes.
