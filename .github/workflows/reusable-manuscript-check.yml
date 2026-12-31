@@ -1,0 +1,67 @@
+name: Reusable manuscript check
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Repository subdirectory containing the manuscript project.
+        required: false
+        type: string
+        default: "."
+      python-version:
+        description: Python version used for the fast validation lane.
+        required: false
+        type: string
+        default: "3.15"
+      validate-command:
+        description: Fast manuscript source validation command.
+        required: false
+        type: string
+        default: uv run --no-sync python scripts/check_manuscript.py
+      render:
+        description: Opt in to heavy PDF, LaTeX, or browser rendering.
+        required: false
+        type: boolean
+        default: false
+      render-command:
+        description: Heavy render command run only when render is true.
+        required: false
+        type: string
+        default: ""
+      timeout-minutes:
+        description: Timeout applied to the validation job.
+        required: false
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Python and uv cache
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ inputs.python-version }}
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+      - name: Validate manuscript sources
+        run: ${{ inputs.validate-command }}
+      - name: Render manuscript outputs
+        if: ${{ inputs.render && inputs.render-command != '' }}
+        run: ${{ inputs.render-command }}

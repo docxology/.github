@@ -11,6 +11,7 @@ All notable changes to this project are documented here.
 ### Added
 
 - Added a public repository identifier and an empty Sidecar lock for this repository. Shared community defaults are unchanged.
+- Added opt-in reusable Python CI and manuscript-check workflows, read-only hosted-check visibility monitor workflow/script, usage guide and regression tests.
 
 ### Verification
 
