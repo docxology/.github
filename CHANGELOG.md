@@ -7,16 +7,19 @@ All notable changes to this project are documented here.
 ### Changed
 
 - Simplified the public manifest to seven fields. Community defaults are unchanged.
+- Cancelled superseded pull-request runs in this repository's CI and cached pip downloads keyed on `pyproject.toml`.
+- Pinned `actions/checkout` and `actions/setup-python` in this repository's CI to reviewed commit SHAs.
 
 ### Added
 
 - Added a public repository identifier and an empty Sidecar lock for this repository. Shared community defaults are unchanged.
 - Added opt-in reusable Python CI and manuscript-check workflows, read-only hosted-check visibility monitor workflow/script, usage guide and regression tests.
+- Added `.github/dependabot.yml` for weekly grouped GitHub Actions pin updates, regression tests for workflow hardening, and a repository hardening checklist in the reusable-workflows guide.
 
 ### Verification
 
 - `git diff --cached --check` passed.
-- `python -m pytest -q` passed all four tests.
+- `pytest -q` passed all 12 tests.
 - `lychee --offline README.md CONTRIBUTING.md SECURITY.md 'docs/**/*.md'` passed the local link check.
 
 ## [2026.12.29] (planned)

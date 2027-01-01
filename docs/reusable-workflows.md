@@ -79,6 +79,32 @@ disabled workflows, and latest non-success runs in the job summary. The script
 performs only GET requests and exits without blocking merges; an unavailable
 observation is listed in the report rather than treated as green.
 
+## Repository hardening checklist
+
+This repository's own CI follows the same low-cost, read-only baseline. For a
+repository adopting it:
+
+- Limit `push` triggers to the default branch when `pull_request` is also
+  present, and add the pull-request-cancelling `concurrency` group shown above.
+- Set `permissions: contents: read` at workflow level, grant extra scopes only
+  to the job that needs them, and give every job a `timeout-minutes` value.
+- Enable dependency caching (`enable-cache: true` with `setup-uv`, or
+  `cache: pip` with `cache-dependency-path` for `actions/setup-python`).
+- Keep one fast pull-request Python lane; widen the version matrix and
+  platform-specific runners on `schedule` or `workflow_dispatch`.
+- Gate heavy manuscript, PDF, LaTeX, or browser jobs behind `render: true` plus
+  a path filter, label, schedule, or manual dispatch.
+- Pin every third-party action to a full commit SHA with a trailing release
+  comment. This repository's `.github/dependabot.yml` refreshes its own
+  `github-actions` pins weekly in a single grouped pull request.
+- Keep existing required checks until a replacement workflow has passed on the
+  repository; pair a path-filtered required check with an always-run fallback
+  job so required statuses cannot stay pending.
+
+Rolling these items out across the other public repositories remains
+per-repository follow-up work; this repository's CI does not enforce them on
+other repositories.
+
 ## Adoption guidance
 
 - Keep a repository's current workflow working until the reusable caller passes.
