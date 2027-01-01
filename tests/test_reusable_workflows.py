@@ -149,9 +149,60 @@ def test_visibility_monitor_summarizes_findings_without_network():
     assert "docxology/e" in markdown
 
 
+def test_own_ci_workflow_applies_hardening_defaults():
+    data = load_workflow("ci.yml")
+    triggers = data.get("on", data.get(True))
+    assert triggers["push"]["branches"] == ["main"]
+    assert "pull_request" in triggers
+    assert data["permissions"] == {"contents": "read"}
+    assert "pull_request" in data["concurrency"]["cancel-in-progress"]
+    job = data["jobs"]["validate"]
+    assert isinstance(job["timeout-minutes"], int)
+    assert 0 < job["timeout-minutes"] <= 30
+    steps = job["steps"]
+    checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
+    setup_python = next(step for step in steps if step.get("uses", "").startswith("actions/setup-python@"))
+    assert checkout["with"]["fetch-depth"] == 1
+    assert checkout["with"]["persist-credentials"] is False
+    assert setup_python["with"]["cache"] == "pip"
+    assert "pyproject.toml" in setup_python["with"]["cache-dependency-path"]
+    for reference in uses_values(data):
+        assert PINNED_USES.match(reference), reference
+
+
+def test_all_published_workflows_pin_third_party_actions():
+    workflows = sorted(WORKFLOWS.glob("*.yml"))
+    assert workflows
+    for path in workflows:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for reference in uses_values(data):
+            if reference.startswith("./"):
+                continue
+            assert PINNED_USES.match(reference), f"{path.name}: {reference}"
+
+
+def test_dependabot_tracks_github_actions_pins():
+    data = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
+    assert data["version"] == 2
+    updates = data["updates"]
+    assert isinstance(updates, list) and updates
+    action_update = next(item for item in updates if item.get("package-ecosystem") == "github-actions")
+    assert action_update["directory"] == "/"
+    assert action_update["schedule"]["interval"] == "weekly"
+    assert "*" in action_update["groups"]["actions"]["patterns"]
+
+
 def test_reusable_workflows_are_documented():
     guide = (ROOT / "docs" / "reusable-workflows.md").read_text(encoding="utf-8")
-    for name in ("reusable-python-ci.yml", "reusable-manuscript-check.yml", "visibility-monitor.yml"):
+    for name in (
+        "reusable-python-ci.yml",
+        "reusable-manuscript-check.yml",
+        "visibility-monitor.yml",
+        "dependabot.yml",
+        "concurrency",
+        "timeout-minutes",
+        "cache: pip",
+    ):
         assert name in guide
     assert "REPLACE_WITH_FULL_COMMIT_SHA" in guide
     index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
