@@ -48,6 +48,23 @@ def load_visibility_script():
     return module
 
 
+def test_reusable_checks_do_not_cancel_the_caller_or_each_other():
+    # Both calls see the caller's workflow name. GitHub ignores group case.
+    caller = "${{ github.workflow }}-${{ github.ref }}"
+    groups = {caller.casefold()}
+    prefixes = {
+        "reusable-python-ci.yml": "docxology-python-ci-",
+        "reusable-manuscript-check.yml": "docxology-manuscript-check-",
+    }
+    for name, prefix in prefixes.items():
+        policy = load_workflow(name)["concurrency"]
+        assert policy["cancel-in-progress"] == "${{ github.event_name == 'pull_request' }}"
+        group = policy["group"]
+        assert group == prefix + caller
+        assert group.casefold() not in groups, name
+        groups.add(group.casefold())
+
+
 def test_reusable_python_ci_contract():
     data = load_workflow("reusable-python-ci.yml")
     inputs = workflow_call(data)["inputs"]
