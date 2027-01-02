@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Separated the Python and manuscript concurrency groups so one check cannot cancel the other or a caller using the documented group.
 - Simplified the public manifest to seven fields. Community defaults are unchanged.
 - Cancelled superseded pull-request runs in this repository's CI and cached pip downloads keyed on `pyproject.toml`.
 - Pinned `actions/checkout` and `actions/setup-python` in this repository's CI to reviewed commit SHAs.
@@ -19,7 +20,8 @@ All notable changes to this project are documented here.
 ### Verification
 
 - `git diff --cached --check` passed.
-- `pytest -q` passed all 12 tests.
+- `python -m pytest -q` passed all 15 tests, including the check for distinct concurrency groups.
+- `actionlint .github/workflows/*.yml` passed for all four workflows.
 - `lychee --offline README.md CONTRIBUTING.md SECURITY.md 'docs/**/*.md'` passed the local link check.
 
 ## [2026.12.29] (planned)

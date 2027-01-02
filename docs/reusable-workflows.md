@@ -5,6 +5,29 @@ projects. They are intentionally conservative: permissions default to
 `contents: read`, pull-request runs cancel superseded runs, every job has a
 timeout, and the heavy manuscript render remains opt-in.
 
+## Run both checks from one workflow
+
+Give callers names that are unique even when case is ignored. A caller can run both
+checks on the same pull request and cancel its superseded runs with this
+top-level setting.
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+[GitHub passes the caller's workflow name to reusable workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations).
+The Python and manuscript checks prefix the group above with `docxology-python-ci-`
+and `docxology-manuscript-check-` respectively. Reserve both prefixes across all workflow
+and job concurrency groups in the repository, including caller names. GitHub
+compares groups regardless of case. Each check can then cancel an older run of
+the same check without cancelling its sibling or the caller.
+
+Call each reusable workflow once per caller and ref. Use `python-versions`
+for a Python matrix. For independent calls to the same check, use separately
+named caller workflows.
+
 ## `reusable-python-ci.yml`
 
 Use one fast Python lane by default, or pass a JSON array to widen the matrix on
