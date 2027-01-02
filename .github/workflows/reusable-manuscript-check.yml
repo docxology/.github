@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: "3.15"
+      sync-command:
+        description: Install locked validation dependencies. Pass an empty string to skip setup.
+        required: false
+        type: string
+        default: uv sync --locked
       validate-command:
         description: Fast manuscript source validation command.
         required: false
@@ -60,6 +65,9 @@ jobs:
           python-version: ${{ inputs.python-version }}
           enable-cache: true
           cache-dependency-glob: "**/uv.lock"
+      - name: Sync validation environment
+        if: ${{ inputs.sync-command != '' }}
+        run: ${{ inputs.sync-command }}
       - name: Validate manuscript sources
         run: ${{ inputs.validate-command }}
       - name: Render manuscript outputs

@@ -39,11 +39,20 @@ request write permissions.
 
 ## `reusable-manuscript-check.yml`
 
-The manuscript workflow runs a fast source-validation command by default. PDF,
-LaTeX, or browser rendering runs only when the caller explicitly sets
-`render: true` and supplies `render-command`; callers should gate that request
-by path filter, label, schedule, or manual dispatch rather than every pull
-request.
+The manuscript workflow runs `uv sync --locked` in the caller’s
+`working-directory` before `uv run --no-sync python scripts/check_manuscript.py`.
+Commit `pyproject.toml` and a current `uv.lock` there. A missing or stale lock
+stops the job before validation. The uv cache speeds up downloads. Each fresh
+runner still needs its own environment.
+
+Set `sync-command` to `uv sync --locked --extra docs` if the validator uses a
+`docs` extra. For a project without a uv lock, set `sync-command: ""` and
+supply a self-contained `validate-command`. Both commands run in the same
+directory. Use trusted commands defined in the caller’s workflow.
+
+PDF, LaTeX, or browser rendering runs only when the caller explicitly sets
+`render: true` and supplies `render-command`. Gate that request by path,
+label, schedule, or manual dispatch.
 
 ```yaml
 name: Reusable manuscript caller
@@ -53,6 +62,8 @@ on:
     paths:
       - "docs/manuscript/**"
       - "scripts/**"
+      - "pyproject.toml"
+      - "uv.lock"
   workflow_dispatch:
 
 permissions:
@@ -65,9 +76,12 @@ jobs:
       render: false
 ```
 
-Supported inputs: `working-directory` (default `.`), `python-version` (default
-`3.15`), `validate-command`, `render` (boolean, default `false`),
-`render-command` (default empty), and `timeout-minutes` (default `20`).
+The other defaults are `working-directory: "."`, `python-version: "3.15"`,
+`render: false`, an empty `render-command`, and `timeout-minutes: 20`.
+
+Run `python -m pytest tests/test_reusable_workflows.py` with pytest, PyYAML
+and uv installed to exercise the defaults. The fresh caller test uses a
+temporary project and needs PyYAML from the uv cache or package index.
 
 ## Hosted-check visibility monitor
 
