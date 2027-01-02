@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import yaml
@@ -76,6 +79,45 @@ def test_reusable_manuscript_check_is_opt_in_for_rendering():
     assert data["permissions"] == {"contents": "read"}
     for reference in uses_values(data):
         assert PINNED_USES.match(reference), reference
+
+
+def test_manuscript_sync_precedes_validation_in_caller_directory():
+    data = load_workflow("reusable-manuscript-check.yml")
+    job = data["jobs"]["validate"]
+    assert job["defaults"]["run"]["working-directory"] == "${{ inputs.working-directory }}"
+    steps = job["steps"]
+    sync, = [step for step in steps if step.get("run") == "${{ inputs.sync-command }}"]
+    assert sync["if"] == "${{ inputs.sync-command != '' }}"
+    assert not sync.get("continue-on-error")
+    assert steps[steps.index(sync) - 1]["uses"].startswith("astral-sh/setup-uv@")
+    assert steps[steps.index(sync) + 1]["run"] == "${{ inputs.validate-command }}"
+
+
+def test_default_manuscript_commands_install_declared_dependency(tmp_path):
+    inputs = workflow_call(load_workflow("reusable-manuscript-check.yml"))["inputs"]
+    assert inputs["sync-command"]["default"] == "uv sync --locked"
+    assert inputs["validate-command"]["default"] == "uv run --no-sync python scripts/check_manuscript.py"
+    project = tmp_path / "caller"
+    (project / "scripts").mkdir(parents=True)
+    (project / "pyproject.toml").write_text(
+        '[project]\nname = "caller"\nversion = "1.0"\nrequires-python = ">=3.11"\n'
+        'dependencies = ["PyYAML>=6,<7"]\n',
+        encoding="utf-8",
+    )
+    (project / "scripts/check_manuscript.py").write_text(
+        'import yaml\nassert yaml.safe_load("paper: ready")["paper"] == "ready"\n',
+        encoding="utf-8",
+    )
+    env = dict(os.environ, UV_PYTHON=sys.executable, UV_PYTHON_DOWNLOADS="never")
+    for key in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "PYTHONPATH", "UV_NO_SYNC"):
+        env.pop(key, None)
+    subprocess.run(["uv", "lock"], cwd=project, env=env, check=True, timeout=90)
+    assert not (project / ".venv").exists()
+    lock = (project / "uv.lock").read_bytes()
+    for name in ("sync-command", "validate-command"):
+        command = inputs[name]["default"].split()
+        subprocess.run(command, cwd=project, env=env, check=True, timeout=90)
+    assert (project / "uv.lock").read_bytes() == lock
 
 
 def test_visibility_monitor_workflow_is_read_only_and_non_blocking():
